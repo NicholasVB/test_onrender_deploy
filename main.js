@@ -3,16 +3,7 @@ import { create_store, is_cell_empty } from './store.js';
 import { create_board_view } from './view.js';
 import { network } from './network.js';
 import { calculate_max_score } from './score_calculator.js'
-import { create_score_text } from './score_text.js';
-
-const timer_text = new PIXI.Text({
-    text: '',
-    style: {
-        fontFamily: 'Arial',
-        fontSize: 24,
-        fill: 0xffffff,
-    }
-});
+import { create_hud } from './ui/hud.js';
 
 async function setup() {
     const Ximg = await PIXI.Assets.load('assets/x.png');
@@ -35,7 +26,7 @@ async function setup() {
         board_view.draw_state();
         const winner = check_win(data.game_state)
         if (network.role === data.player) {
-            score_text.text = `Балів: ${calculate_max_score(data.game_state, data.player)}`
+            user_hud.set_value(calculate_max_score(data.game_state, data.player), 100)
         }
         game_store.turn = data.turn;
     });
@@ -46,8 +37,8 @@ async function setup() {
     });
 
     network.on("timer_tick", (data) => {
-        timer_text.text = `${data.time}`;
         game_store.turn = data.current_player;
+        user_hud.set_seconds(data.time);
     });
     
     let last_mouse_pos = { x: 0, y: 0 };
@@ -64,13 +55,8 @@ async function setup() {
     board_view.draw_state();
 
     app.stage.addChild(board_view.main_container);
-    timer_text.x = app.screen.width * 0.7;
-    timer_text.y = app.screen.height * 0.1;
-    app.stage.addChild(timer_text);
-    const score_text = create_score_text(0);
-    score_text.x = app.screen.width * 0.43;
-    score_text.y = app.screen.height * 0.1;
-    app.stage.addChild(score_text);
+    const user_hud = create_hud();
+    app.stage.addChild(user_hud);
 
     board_view.main_container.on('pointerdown', (event) => {
         if (game_store.turn !== network.role) return;
