@@ -55,8 +55,16 @@ async function setup() {
     board_view.draw_state();
 
     app.stage.addChild(board_view.main_container);
+    
     const user_hud = create_hud();
     app.stage.addChild(user_hud);
+    function resize_ui() {
+        user_hud.resize(app.screen.width, app.screen.height);
+    }
+
+    resize_ui();
+    window.addEventListener('resize', resize_ui);
+
 
     board_view.main_container.on('pointerdown', (event) => {
         if (game_store.turn !== network.role) return;
