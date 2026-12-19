@@ -6,12 +6,18 @@ const { create_store, is_cell_empty } = require('../store');
 const { start_room_timer, stop_room_timer } = require('../timer.js');
 
 const app = express();
-path_to_static = path.join(__dirname)+"\\..";
+const PORT = process.env.PORT || 3000;
+const path_to_static = path.join(__dirname, '..');
 app.use(express.static(path_to_static));
+const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || '*';
 app.use((req, res, next) => {
     res.setHeader(
         "Content-Security-Policy",
-        "default-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' http://localhost:3000 ws://localhost:3000 http://192.168.1.104:3000 ws://192.168.1.104:3000;"
+        [
+            "default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:",
+            "img-src 'self' data: blob: https:",
+            "connect-src 'self' https: wss: http://localhost:3000 ws://localhost:3000",
+        ].join('; ')
     );
     next();
 });
@@ -19,9 +25,9 @@ app.use((req, res, next) => {
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "*", // дозволено підключення з любих адрес
-        methods: ["GET", "POST"]
-    }
+        origin: ALLOWED_ORIGIN === '*' ? true : ALLOWED_ORIGIN.split(','),
+        methods: ['GET', 'POST'],
+    },
 });
 
 let waiting_player = null;
@@ -135,6 +141,7 @@ io.on('connection', (socket) => {
     });
 });
 
-server.listen(3000, () => {
-    console.log('Сервер запущен на http://localhost:3000');
+
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Сервер запущен на ${PORT}`);
 });

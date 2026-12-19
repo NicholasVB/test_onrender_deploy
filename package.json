@@ -1,5 +1,12 @@
 {
+  "name": "tictactoe-tma",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server/server.js"
+  },
   "dependencies": {
-    "pixi.js": "^8.22.0"
+    "express": "^4.21.0",
+    "pixi.js": "^8.22.0",
+    "socket.io": "^4.8.0"
   }
 }
